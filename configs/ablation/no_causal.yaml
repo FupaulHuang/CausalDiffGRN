@@ -1,0 +1,14 @@
+# Ablation: no causal module
+_base_: ../cigs_human.yaml
+experiment:
+  name: ablation_no_causal
+model:
+  causal:
+    method: none
+training:
+  loss:
+    lambda_causal: 0.0
+  curriculum:
+    phase3_start: 99999          # never start causal phase
+logging:
+  tags: [ablation, no_causal]

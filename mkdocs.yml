@@ -1,0 +1,69 @@
+site_name: CausalDiffGRN
+site_description: >
+  Graph Convolution Transformer with Causal Diffusion for Gene Regulatory Network Inference
+site_url: https://<your-org>.github.io/CausalDiffGRN/
+repo_url: https://github.com/<your-org>/CausalDiffGRN
+repo_name: CausalDiffGRN
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: deep purple
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: deep purple
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          options:
+            show_source: true
+            show_root_heading: true
+
+markdown_extensions:
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+
+extra_javascript:
+  - https://polyfill.io/v3/polyfill.min.js?features=es6
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - Getting Started:
+    - Installation: getting_started/installation.md
+    - Quick Start: getting_started/quickstart.md
+  - Data:
+    - CIGS Data Guide: cigs_data_guide.md
+  - Method:
+    - Architecture: architecture.md
+    - Method Details: method.md
+  - API Reference:
+    - Models: api/models.md
+    - Data: api/data.md
+    - Evaluation: api/evaluation.md
+  - Benchmarks: benchmarks.md
+  - Contributing: contributing.md

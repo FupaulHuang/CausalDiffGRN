@@ -1,0 +1,9 @@
+# Ablation: no GCT transformer — GATv2 layers only, no Transformer attention
+_base_: ../cigs_human.yaml
+experiment:
+  name: ablation_no_transformer
+model:
+  encoder:
+    num_transformer_layers: 0     # disable all Transformer layers
+logging:
+  tags: [ablation, no_transformer]

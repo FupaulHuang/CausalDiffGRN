@@ -1,0 +1,148 @@
+# CausalDiffGRN — Default Configuration
+# Override specific fields in dataset-specific configs (e.g., cigs_human.yaml)
+
+# ── Experiment ──────────────────────────────────────────────────────────────
+experiment:
+  name: causaldiffgrn_default
+  seed: 42
+  output_dir: outputs/
+  log_every_n_steps: 50
+  save_top_k: 3
+
+# ── Data ─────────────────────────────────────────────────────────────────────
+data:
+  organism: human
+  data_dir: data/processed/
+  dataset_id: null             # set in dataset-specific config
+  num_workers: 4
+  pin_memory: true
+
+  # Graph construction
+  graph:
+    knn_k: 15                  # number of co-expression neighbors per gene
+    knn_metric: cosine         # cosine | pearson | spearman
+    min_expression: 0.1        # min mean log-normalized expression to keep gene
+    max_genes: 5000            # cap for memory; top HVGs selected if exceeded
+    self_loops: false
+
+  # Node features
+  features:
+    use_expression_stats: true      # mean + std of log-normalized expression
+    use_tf_flag: true               # known TF indicator
+    use_chromatin: true             # ATAC-seq / ChIP-seq signal
+    use_pathway_embedding: true
+    pathway_embedding_dim: 64
+    use_gene_embedding: true
+    gene_embedding_dim: 128         # Gene2Vec or scGPT embedding
+    use_spectral_encoding: true
+    spectral_k: 16                  # number of Laplacian eigenvectors
+
+  # Train / val / test split
+  splits:
+    train_frac: 0.8
+    val_frac: 0.1
+    test_frac: 0.1
+    neg_pos_ratio: 5               # negative to positive edge ratio
+
+# ── Model ─────────────────────────────────────────────────────────────────────
+model:
+  # GCT Encoder
+  encoder:
+    input_dim: 196                 # total node feature dimension
+    hidden_dim: 256
+    output_dim: 256
+    num_gat_layers: 4              # number of GATv2 layers
+    gat_heads: 4
+    num_transformer_layers: 2      # inserted every 2 GAT layers
+    transformer_nhead: 8
+    transformer_ffn_dim: 512
+    dropout: 0.1
+    layer_norm: true
+
+  # Diffusion module
+  diffusion:
+    T: 1000                        # number of diffusion timesteps
+    noise_schedule: cosine         # linear | cosine
+    beta_start: 0.0001
+    beta_end: 0.02
+    denoising_hidden_dim: 512
+    denoising_layers: 4
+    cross_attention_heads: 8       # heads for conditioning on H
+    use_self_conditioning: true    # improves sample quality
+
+  # Causal module
+  causal:
+    method: notears                # notears | dagma | lingam
+    rho_init: 1.0                  # augmented Lagrangian ρ
+    alpha_init: 0.0                # augmented Lagrangian α
+    rho_max: 1.0e10
+    update_interval: 5             # epochs between Lagrangian updates
+    h_tolerance: 1.0e-8            # convergence threshold for h(W)
+    use_lingam_init: true          # warm-start with LiNGAM causal order
+    lingam_max_genes: 2000         # use LiNGAM only if N ≤ this
+
+# ── Training ──────────────────────────────────────────────────────────────────
+training:
+  max_epochs: 200
+  batch_size: 1                    # one graph per batch (full-graph training)
+  gradient_clip_val: 1.0
+  precision: 16-mixed              # 16-mixed | 32 | bf16-mixed
+
+  # Optimizer
+  optimizer:
+    name: adamw
+    lr: 1.0e-4
+    weight_decay: 1.0e-5
+    betas: [0.9, 0.999]
+
+  # LR scheduler
+  scheduler:
+    name: cosine_with_warmup
+    warmup_epochs: 10
+    min_lr: 1.0e-6
+
+  # Loss weights
+  loss:
+    lambda_diffusion: 1.0
+    lambda_causal: 0.5
+    lambda_supervised: 1.0
+
+  # Training curriculum (epoch boundaries)
+  curriculum:
+    phase1_end: 10                 # supervised-only warm-up
+    phase2_end: 30                 # add diffusion loss
+    phase3_start: 31               # add causal loss
+
+  # Callbacks
+  early_stopping:
+    monitor: val/auprc
+    patience: 20
+    mode: max
+
+  checkpoint:
+    monitor: val/auprc
+    mode: max
+    filename: "{epoch:03d}-{val_auprc:.4f}"
+
+# ── Evaluation ────────────────────────────────────────────────────────────────
+evaluation:
+  metrics:
+    - auroc
+    - auprc
+    - early_precision_50
+    - early_precision_100
+    - causal_accuracy
+    - structural_hamming_distance
+    - f1
+  threshold: optimal              # optimal | 0.5 | float
+  n_diffusion_samples: 10        # ensemble samples during inference
+  benchmarks:
+    - beeline
+    - cigs_holdout
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+logging:
+  logger: wandb                   # wandb | tensorboard | csv | none
+  project: CausalDiffGRN
+  entity: null                    # wandb team/entity
+  tags: [default]

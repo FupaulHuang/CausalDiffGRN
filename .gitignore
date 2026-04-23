@@ -1,0 +1,87 @@
+# CausalDiffGRN .gitignore
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+*.egg-link
+.installed.cfg
+lib/
+lib64/
+parts/
+var/
+sdist/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+MANIFEST
+
+# ── Virtual environments ──────────────────────────────────────────────────────
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ── Data (never commit raw or processed data) ─────────────────────────────────
+data/raw/
+data/processed/
+data/beeline/
+*.h5ad
+*.h5
+*.hdf5
+*.npz
+*.npy
+*.bed
+*.narrowPeak
+*.bigWig
+*.bw
+*.fastq
+*.fq
+
+# ── Model outputs ─────────────────────────────────────────────────────────────
+outputs/
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+wandb/
+mlruns/
+lightning_logs/
+
+# ── Jupyter ───────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ── IDE / OS ──────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+coverage.xml
+*.cover
+
+# ── Docs ──────────────────────────────────────────────────────────────────────
+site/
+
+# ── Secrets ───────────────────────────────────────────────────────────────────
+.env
+*.env
+secrets.yaml
+api_keys.txt

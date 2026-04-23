@@ -1,0 +1,27 @@
+# CausalDiffGRN — CIGS Human Dataset Configuration
+# Inherits from default.yaml; only overrides are listed here.
+
+_base_: default.yaml
+
+experiment:
+  name: causaldiffgrn_cigs_human
+
+data:
+  organism: human
+  dataset_id: cigs_human_v2
+  data_dir: data/processed/cigs_human/
+
+  graph:
+    knn_k: 20                    # slightly wider neighborhood for human
+    max_genes: 3000              # top 3000 HVGs from CIGS human datasets
+
+  features:
+    use_chromatin: true          # ENCODE + CIGS ChIP-seq available for human
+
+training:
+  max_epochs: 300
+  optimizer:
+    lr: 5.0e-5                   # slightly lower lr for larger graph
+
+logging:
+  tags: [cigs_human, v2]

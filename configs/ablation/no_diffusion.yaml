@@ -1,0 +1,11 @@
+# Ablation: no diffusion (discriminative MLP head only)
+_base_: ../cigs_human.yaml
+experiment:
+  name: ablation_no_diffusion
+training:
+  loss:
+    lambda_diffusion: 0.0
+  curriculum:
+    phase2_end: 99999            # never add diffusion phase
+logging:
+  tags: [ablation, no_diffusion]

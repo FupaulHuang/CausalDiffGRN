@@ -1,0 +1,11 @@
+# Ablation: no graph convolution — Transformer only (no GATv2)
+# Node features are projected directly into the Transformer without message passing.
+_base_: ../cigs_human.yaml
+experiment:
+  name: ablation_no_gct
+model:
+  encoder:
+    num_gat_layers: 0             # disable all GATv2 layers
+    num_transformer_layers: 4     # compensate with more Transformer layers
+logging:
+  tags: [ablation, no_gct]
